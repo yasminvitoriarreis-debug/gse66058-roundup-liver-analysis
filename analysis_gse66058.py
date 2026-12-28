@@ -84,7 +84,7 @@ df["Label"] = df["Ensembl_ID"].map(symbol_map).fillna(df["SPOT_ID"].fillna(df["I
 sns.set_style("whitegrid")
 plt.figure(figsize=(10, 6.5), dpi=300)
 
-palette = {"Up": "#E63946", "Down": "#457B9D", "Not Sig": "#B0B0B0"}
+palette = {"Up": "#fc039d", "Down": "#2403fc", "Not Sig": "#B0B0B0"}
 sns.scatterplot(
     data=df,
     x="logFC",
@@ -138,7 +138,7 @@ top_mapped = (
 
 if len(top_mapped) > 0:
     plt.figure(figsize=(8.5, max(4.5, len(top_mapped) * 0.35)), dpi=300)
-    colors = ["#457B9D" if x < 0 else "#E63946" for x in top_mapped["logFC"]]
+    colors = ["#2403fc" if x < 0 else "#fc039d" for x in top_mapped["logFC"]]
     plt.barh(top_mapped["Label"], top_mapped["logFC"], color=colors)
     plt.axvline(0, color="black", linewidth=0.8)
     plt.title(f"Top {len(top_mapped)} Annotated Differentially Expressed Genes (GSE66058)", fontsize=12, weight="bold")
