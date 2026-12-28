@@ -18,13 +18,13 @@ Using the differential expression table exported from **GEO2R**, the script:
 
 Shows all analyzed probes, highlighting the ones that passed both the statistical and fold-change cutoffs. Labels are shown for the top mapped genes.
 
-![Volcano Plot](volcano_plot.png)
+![Volcano Plot](volcano_plot.png?v=2)
 
 ### Mapped Differentially Expressed Genes
 
 The 14 significant genes that mapped to official symbols, ordered by their `logFC`.
 
-![Top Annotated Genes](top_genes.png)
+![Top Annotated Genes](top_genes.png?v=2)
 
 ## Main Results
 
