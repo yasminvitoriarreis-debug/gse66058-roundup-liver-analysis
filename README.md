@@ -1,58 +1,75 @@
-# Differential Gene Expression Analysis — Chronic Roundup Exposure (GSE66058)
+# Differential Gene Expression Analysis — GSE66058
 
-A Python bioinformatics pipeline to analyze microarray gene expression data from rat liver tissue chronically exposed to the herbicide Roundup, using publicly available data from the NCBI Gene Expression Omnibus (**GEO: GSE66058**).
+This project analyzes gene expression data from rat liver tissue after chronic exposure to the herbicide Roundup. I used a public dataset from NCBI GEO (**GSE66058**) and wrote a Python script to clean the data, identify differentially expressed genes, map gene symbols, and generate the plots.
 
-## Project Overview
+## What I Did
 
-This project investigates which genes show statistically significant changes in expression following chronic exposure compared to control samples. The workflow covers data ingestion, quality filtering, statistical classification, biological ID annotation via REST API, and publication-ready visualization.
+Using the differential expression table exported from **GEO2R**, the script:
 
-## Visualizations
+1. Cleans the dataset by removing missing values and internal control probes (like `--normgene->intron`).
+2. Filters significant genes using `adj.P.Val < 0.05` and `|logFC| >= 0.58` (\~1.5x fold change).
+3. Maps Ensembl transcript IDs (`ENSRNOT...`) to official *Rattus norvegicus* gene symbols through the **MyGene.info** API (`mygene`).
+4. Generates a Volcano Plot and a bar chart of the mapped genes.
+5. Exports the upregulated and downregulated gene lists (`.txt`) for pathway lookup in **Enrichr**.
+
+## Plots
 
 ### Volcano Plot
 
-Highlights differentially expressed probes (`adj.P.Val < 0.05` and `|logFC| >= 0.58`), labeling the top annotated genes without text overlap.
+Shows all analyzed probes, highlighting the ones that passed both the statistical and fold-change cutoffs. Labels are shown for the top mapped genes.
 
 ![Volcano Plot](volcano_plot.png)
 
-### Top Annotated Differentially Expressed Genes
+### Mapped Differentially Expressed Genes
 
-Displays the 14 mapped genes with official symbols ordered by their log2 Fold Change (`logFC`).
+The 14 significant genes that mapped to official symbols, ordered by their `logFC`.
 
 ![Top Annotated Genes](top_genes.png)
 
-## Key Results
+## Main Results
 
-* **Total probes loaded:** 36,685
-* **Valid probes analyzed (after filtering missing values and control probes such as `--normgene->intron`):** 29,437
-* **Differentially Expressed Genes (DEGs):** 175 (`adj.P.Val < 0.05`, `|logFC| >= 0.58`)
-  * **Downregulated (`logFC <= -0.58`):** 128 probes
-  * **Upregulated (`logFC >= 0.58`):** 47 probes
-* **Officially annotated DEGs (via MyGene.info / Ensembl):** 14 unique genes (5 upregulated, 9 downregulated)
+* **Total probes in table:** 36,685
+* **Probes kept after filtering:** 29,437
+* **Significant probes (`adj.P.Val < 0.05`, `|logFC| >= 0.58`):** 175
+  * Downregulated (`logFC <= -0.58`): 128
+  * Upregulated (`logFC >= 0.58`): 47
+* **Unique genes with official symbols:** 14 (5 upregulated, 9 downregulated)
 
-## Methodology & Tools
+## Enrichr Check (Exploratory)
 
-1. **Data Source:** Differential expression table exported from **NCBI GEO2R** (`GSE66058.top.table.tsv`).
-2. **Preprocessing (`pandas`, `numpy`):** Removed missing statistical entries and internal array control probes.
-3. **Classification:** Applied significance (`adj.P.Val < 0.05`) and effect-size (`|logFC| >= 0.58`, \~1.5x fold change) thresholds.
-4. **Gene Annotation (`mygene`):** Queried Ensembl transcript IDs (`ENSRNOT...`) against the MyGene.info API (species: *Rattus norvegicus*) to retrieve official gene symbols.
-5. **Visualization (`matplotlib`, `seaborn`, `adjustText`):** Generated high-resolution (300 DPI) Volcano and horizontal bar plots.
-6. **Export:** Saved mapped gene lists (`upregulated_genes.txt`, `downregulated_genes.txt`) ready for downstream enrichment analysis (e.g., Enrichr).
+I ran both `upregulated_genes.txt` and `downregulated_genes.txt` through [Enrichr](https://maayanlab.cloud/Enrichr/) checking **Reactome Pathways 2024** and **KEGG 2026**.
 
-## Repository Contents
+* **Upregulated (5 genes):**
 
-* `analysis_gse66058.py` — Complete Python analysis script
-* `volcano_plot.png` — Volcano plot of all analyzed probes
-* `top_genes.png` — Bar plot of the 14 annotated DEGs
-* `upregulated_genes.txt` — List of mapped upregulated gene symbols
-* `downregulated_genes.txt` — List of mapped downregulated gene symbols
-* `README.md` — Project documentation
+  * In *Reactome 2024*, the top pathways had `adj. p = 0.03838`: *Recycling of eIF2 GDP* (`EIF2S1`), *Cellular Response to Mitochondrial Stress* (`EIF2S1`), and *Reversible Hydration of Carbon Dioxide* (`CA3`).
+  * In *KEGG 2026*, terms like *Nitrogen Metabolism*, *Mitophagy*, *Apoptosis*, and *Non-alcoholic Fatty Liver Disease* showed up, but none passed `adj. p < 0.05` (all were `adj. p = 0.07244`).
 
-## Notes & Limitations
+* **Downregulated (9 genes):**
 
-* **Legacy Transcript IDs:** Only a subset of Ensembl transcript IDs (`ENSRNOT...`) in this microarray platform currently map to active official gene symbols in MyGene.info, which limits the number of annotated genes in the bar plot and `.txt` outputs.
-* **Contrast Direction:** Always verify the group assignment order in GEO2R (`Treatment vs. Control`) to confirm the biological direction of positive and negative `logFC` values.
+  * In *Reactome 2024*, nothing passed `adj. p < 0.05`. The top nominal terms (*Synthesis of PIPs at the Plasma Membrane* and *PI Metabolism*, `adj. p = 0.1487`; *Clathrin-mediated Endocytosis*, `adj. p = 0.1691`) were all linked only to `SYNJ2`.
+  * In *KEGG 2026*, two pathways passed `adj. p < 0.05` (*Inositol Phosphate Metabolism* and *Phosphatidylinositol Signaling System*, both `adj. p = 0.04325`), again driven only by `SYNJ2`.
+
+Because both lists are small (5 and 9 genes), every enriched term here comes from a **single gene**. So I am treating these results only as exploratory context, not as confirmed pathway-level changes.
+
+## Files
+
+* `analysis_gse66058.py` — Python script used for filtering, ID mapping, plotting, and exporting gene lists.
+* `volcano_plot.png` — Volcano plot.
+* `top_genes.png` — Bar plot of the 14 mapped genes.
+* `upregulated_genes.txt` — Mapped upregulated gene symbols.
+* `downregulated_genes.txt` — Mapped downregulated gene symbols.
+* `README.md` — This file.
+
+## Tools & Libraries
+
+Python (`pandas`, `numpy`, `mygene`, `matplotlib`, `seaborn`, `adjustText`), NCBI GEO2R, and Enrichr.
+
+## Notes
+
+* Only a small subset of the legacy Ensembl transcript IDs (`ENSRNOT...`) in this microarray platform still map to official symbols in MyGene.info, which limits the number of genes in the bar plot and in Enrichr.
+* When exporting from GEO2R, it is important to double-check the group order (`Treatment vs. Control`) to be sure which direction positive and negative `logFC` values represent.
 
 ## How to Run
 
-1. Open [Google Colab](https://colab.research.google.com/) and upload `GSE66058.top.table.tsv` (exported from GEO2R for dataset **GSE66058**).
-2. Run `analysis_gse66058.py`. The script automatically installs `mygene` and `adjustText`, generates the plots, and exports the gene lists.
+1. Export `GSE66058.top.table.tsv` from GEO2R for dataset **GSE66058**.
+2. Open [Google Colab](https://colab.research.google.com/), upload the `.tsv` file, and run `analysis_gse66058.py` (the script installs `mygene` and `adjustText` automatically).
